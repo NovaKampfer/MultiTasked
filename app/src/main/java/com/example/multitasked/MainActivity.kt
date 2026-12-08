@@ -3,6 +3,7 @@ package com.example.multitasked
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -10,7 +11,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +43,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         setContent {
             MultiTaskedApp(
@@ -65,17 +69,20 @@ fun MultiTaskedApp(
         ) {
             val navController = rememberNavController()
 
-            val userId by authRepository.authStateChanges().collectAsState(initial = Authenticating)
+            // Remember the flow: creating a new one on every recomposition restarted
+            // collection at "Authenticating", which tore down and rebuilt the NavHost
+            // and dropped signed-in users back on the login screen.
+            val authFlow = remember(authRepository) { authRepository.authStateChanges() }
+            val userId by authFlow.collectAsState(initial = Authenticating)
 
             if (userId == Authenticating) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             } else {
-                val startDestination = if (userId != null) {
-                    Routes.BOARDS
-                } else {
-                    Routes.AUTH
+                // Decide the start screen once; later auth changes navigate instead.
+                val startDestination = remember {
+                    if (userId != null) Routes.BOARDS else Routes.AUTH
                 }
 
                 CrowdTasksNavHost(
@@ -86,8 +93,17 @@ fun MultiTaskedApp(
                         scope.launch {
                             settingsRepository.setTheme(newTheme)
                         }
-                    }
+                    },
+                    onLogout = { authRepository.logout() }
                 )
+
+                LaunchedEffect(userId) {
+                    if (userId == null && navController.currentDestination?.route != Routes.AUTH) {
+                        navController.navigate(Routes.AUTH) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                }
             }
         }
     }

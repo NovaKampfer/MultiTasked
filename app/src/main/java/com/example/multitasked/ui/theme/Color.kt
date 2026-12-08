@@ -2,38 +2,55 @@ package com.example.multitasked.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Default Light Colors
-val LightPrimary = Color(0xFF6200EE)
-val LightSecondary = Color(0xFF03DAC6)
-val LightTertiary = Color(0xFF3700B3)
+// ---- Brand accents --------------------------------------------------------
+val Violet = Color(0xFF7C5CFF)
+val VioletSoft = Color(0xFFA594FF)
+val Cyan = Color(0xFF22D3EE)
+val Pink = Color(0xFFFF5C8A)
+val Amber = Color(0xFFFFB547)
+val Mint = Color(0xFF34D399)
+val Coral = Color(0xFFFF7A59)
+val Sky = Color(0xFF38BDF8)
 
-// Default Dark Colors
-val DarkPrimary = Color(0xFFBB86FC)
-val DarkSecondary = Color(0xFF03DAC6)
-val DarkTertiary = Color(0xFF3700B3)
+// ---- Midnight (default dark) ----------------------------------------------
+val Midnight = Color(0xFF0B0D17)
+val MidnightSurface = Color(0xFF151827)
+val MidnightSurfaceHigh = Color(0xFF1F2338)
+val MidnightOutline = Color(0xFF2C3150)
+val MidnightText = Color(0xFFF2F3FA)
+val MidnightTextMuted = Color(0xFF9AA0BC)
 
-// Forest Theme Colors
-val ForestPrimary = Color(0xFF8BC34A)
-val ForestSecondary = Color(0xFF689F38)
-val ForestTertiary = Color(0xFFAFB42B)
-val ForestBackground = Color(0xFF1B3D1B)
-val ForestOnBackground = Color(0xFFE8F5E9)
-val ForestCard = Color(0xFF385C38)
+// ---- Daylight (default light) ---------------------------------------------
+val Daylight = Color(0xFFF5F4FB)
+val DaylightSurface = Color(0xFFFFFFFF)
+val DaylightSurfaceHigh = Color(0xFFEDEBF8)
+val DaylightOutline = Color(0xFFDCD8EE)
+val DaylightText = Color(0xFF14142B)
+val DaylightTextMuted = Color(0xFF6B6B85)
 
+// ---- Ocean ----------------------------------------------------------------
+val OceanBackground = Color(0xFF04131F)
+val OceanSurface = Color(0xFF0B2233)
+val OceanSurfaceHigh = Color(0xFF12304A)
+val OceanOutline = Color(0xFF1D4664)
+val OceanText = Color(0xFFE6F6FF)
+val OceanTextMuted = Color(0xFF8DB3C9)
 
-// Ocean Theme Colors
-val OceanPrimary = Color(0xFF4DD0E1)
-val OceanSecondary = Color(0xFF00ACC1)
-val OceanTertiary = Color(0xFF0097A7)
-val OceanBackground = Color(0xFF0D2B47)
-val OceanOnBackground = Color(0xFFE0F7FA)
-val OceanCard = Color(0xFF1E4973)
+// ---- Forest ---------------------------------------------------------------
+val ForestBackground = Color(0xFF07140E)
+val ForestSurface = Color(0xFF0F2219)
+val ForestSurfaceHigh = Color(0xFF173326)
+val ForestOutline = Color(0xFF24493A)
+val ForestText = Color(0xFFE8FAF0)
+val ForestTextMuted = Color(0xFF8FB5A0)
+val ForestGreen = Color(0xFF4ADE80)
+val ForestLime = Color(0xFFA3E635)
 
-
-// Sunset Theme Colors
-val SunsetPrimary = Color(0xFF9E4848)
-val SunsetSecondary = Color(0xFF803838)
-val SunsetTertiary = Color(0xFFC55B5B)
-val SunsetBackground = Color(0xFF2C1B1B)
-val SunsetOnBackground = Color(0xFFFFF0F0)
-val SunsetCard = Color(0xFF422B2B)
+// ---- Sunset ---------------------------------------------------------------
+val SunsetBackground = Color(0xFF1A0B12)
+val SunsetSurface = Color(0xFF28121C)
+val SunsetSurfaceHigh = Color(0xFF371A27)
+val SunsetOutline = Color(0xFF52283B)
+val SunsetText = Color(0xFFFFF0F3)
+val SunsetTextMuted = Color(0xFFC79AAB)
+val SunsetGold = Color(0xFFFFC857)

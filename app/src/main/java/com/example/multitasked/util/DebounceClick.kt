@@ -24,3 +24,10 @@ private class DebounceState {
         lastClickTime = now
     }
 }
+
+/** Same 500 ms guard as [debounceClick], as a lambda for components that take onClick. */
+@Composable
+fun rememberDebounced(onClick: () -> Unit): () -> Unit {
+    val debounceState = remember { DebounceState() }
+    return { debounceState.onDebouncedClick(onClick) }
+}

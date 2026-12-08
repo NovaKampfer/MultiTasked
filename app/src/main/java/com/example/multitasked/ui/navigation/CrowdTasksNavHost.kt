@@ -25,7 +25,8 @@ fun CrowdTasksNavHost(
     navController: NavHostController,
     startDestination: String,
     currentTheme: AppTheme,
-    onThemeChange: (AppTheme) -> Unit
+    onThemeChange: (AppTheme) -> Unit,
+    onLogout: () -> Unit
 ) {
     NavHost(
         navController = navController,
@@ -52,12 +53,7 @@ fun CrowdTasksNavHost(
                 onBoardSelected = { boardId ->
                     navController.navigate("${Routes.BOARD_DETAIL}/$boardId")
                 },
-                onLogout = {
-                    // Go back to auth and clear back stack
-                    navController.navigate(Routes.AUTH) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                },
+                onLogout = onLogout,
                 onProfile = { navController.navigate(Routes.PROFILE) },
                 currentTheme = currentTheme,
                 onThemeChange = onThemeChange
