@@ -1,24 +1,125 @@
 rules_version = '2';
+
+// Security rules for MultiTasked.
+//
+// Every rule below maps to a call in
+// app/src/main/java/com/example/multitasked/data/remote/FirebaseDataSource.kt.
+//
+// Board read rules check `resource.data` (the board itself) instead of doing a
+// get() on the board, so the boards list query
+// `whereArrayContains("memberIds", uid)` can be proven safe and is allowed.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    match /boards/{boardId} {
-      allow read, write: if isMemberOrOwner(boardId);
-
-      match /tasks/{taskId} {
-        allow read, write: if isMemberOrOwner(boardId);
-      }
+    function signedIn() {
+      return request.auth != null;
     }
 
-    function isMemberOrOwner(boardId) {
-      return request.auth != null &&
-        (
-          get(/databases/$(database)/documents/boards/$(boardId)).data.ownerId
-          == request.auth.uid
-          ||
-          request.auth.uid in
-            get(/databases/$(database)/documents/boards/$(boardId)).data.memberIds
-        );
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function isBoardMember(board) {
+      return signedIn()
+        && (uid() in board.memberIds || board.ownerId == uid());
+    }
+
+    // ---------------------------------------------------------------- users
+    // users/{uid}: { id, name, email, fcmTokens? }
+    match /users/{userId} {
+      // Any signed-in user can read user docs: the board screen loads members
+      // with `users.whereIn("id", memberIds)`, and rules cannot express
+      // "shares a board with me" for that query.
+      allow read: if signedIn();
+
+      // register() / login(): set() of the user's own doc.
+      allow create: if signedIn()
+        && userId == uid()
+        && request.resource.data.id == uid()
+        && request.resource.data.name is string
+        && request.resource.data.email is string;
+
+      // updateUserName(), addFcmToken(), removeFcmToken().
+      allow update: if signedIn()
+        && userId == uid()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['name', 'fcmTokens'])
+        && request.resource.data.name is string;
+
+      allow delete: if false;
+    }
+
+    // --------------------------------------------------------------- boards
+    // boards/{boardId}: { id, name, description, ownerId, memberIds, type, taskCount }
+    match /boards/{boardId} {
+
+      // Changes a member may make: rename / re-describe (updateBoard) and keep
+      // taskCount in sync (addTask / deleteTask). Owner, members and type stay.
+      function isMemberEdit() {
+        return isBoardMember(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['name', 'description', 'taskCount'])
+          && request.resource.data.name is string
+          && request.resource.data.description is string
+          && request.resource.data.taskCount is int;
+      }
+
+      // joinBoardById(): memberIds = arrayUnion(uid). The caller may add only
+      // their own uid and change nothing else.
+      function isSelfJoin() {
+        let before = resource.data.memberIds;
+        let after = request.resource.data.memberIds;
+        return signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['memberIds'])
+          && !(uid() in before)
+          && uid() in after
+          && after.size() == before.size() + 1
+          && after.hasAll(before);
+      }
+
+      // getBoardsForCurrentUser() list query, getBoard(), getBoardMembers().
+      allow read: if isBoardMember(resource.data);
+
+      // createBoard(): the creator is the owner and the only member.
+      allow create: if signedIn()
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.memberIds == [uid()]
+        && request.resource.data.id == boardId
+        && request.resource.data.name is string
+        && request.resource.data.description is string
+        && request.resource.data.type in ['DEFAULT', 'GROCERY']
+        && request.resource.data.taskCount == 0;
+
+      allow update: if isMemberEdit() || isSelfJoin();
+
+      // deleteBoard(): owner only.
+      allow delete: if signedIn() && resource.data.ownerId == uid();
+
+      // ------------------------------------------------------------- tasks
+      // boards/{boardId}/tasks/{taskId}: members of the parent board only.
+      match /tasks/{taskId} {
+        function isParentMember() {
+          return isBoardMember(
+            get(/databases/$(database)/documents/boards/$(boardId)).data);
+        }
+
+        // getTasksForBoard(); deleteBoard() reads tasks before deleting them.
+        allow read: if isParentMember();
+
+        // addTask(): createdBy must be the caller.
+        allow create: if isParentMember()
+          && request.resource.data.createdBy == uid()
+          && request.resource.data.boardId == boardId;
+
+        // toggleTaskDone, updateTaskPrice, updateTaskDetails, assignTask.
+        allow update: if isParentMember()
+          && request.resource.data.createdBy == resource.data.createdBy
+          && request.resource.data.boardId == resource.data.boardId;
+
+        // deleteTask(), deleteBoard().
+        allow delete: if isParentMember();
+      }
     }
   }
 }
